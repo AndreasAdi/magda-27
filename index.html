@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Magda · 27 Under Starlight (7 December 2026)</title>
+  <meta name="description" content="A free-flow 3D birthday diorama for Magda — featuring 3D Magda &amp; Andreas, a 27-candle blue birthday cake, and sky wish lanterns.">
+  <meta name="theme-color" content="#07142B">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1C3A'/%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='none' stroke='%23F5C054' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='28' font-weight='bold' fill='%23F5C054'%3E27%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Magda · 27 Under Starlight">
+  <meta property="og:description" content="Happy 27th Birthday, Magda! Tap the 27 candles, send a wish into the starry sky, and open your birthday note.">
+  <meta property="og:image" content="https://andreasadi.github.io/magda-27/photos/magda-anime-happy.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas
+    id="world-canvas"
+    class="world-canvas"
+    aria-label="Interactive 3D birthday scene with 3D Magda and a two-tier blue birthday cake with 27 candles"
+  ></canvas>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="webgl-fallback" class="webgl-fallback" hidden>
+    <div>
+      <p>
+        This 3D birthday diorama needs WebGL and a local/web server (e.g. <code>python3 -m http.server 8000</code>). You can still open your note and wishes below:
+      </p>
+      <div class="dock-actions">
+        <button class="micro-btn" type="button" data-open-fallback="note-modal">Open Note</button>
+        <button class="micro-btn" type="button" data-open-fallback="wishes-modal">Open Wishes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Floating Free-Flow HUD (No Navbar) -->
+  <div class="hud-top">
+    <div class="hud-top-row">
+      <header class="corner-title">
+        <h1>Magda <span>· 27</span></h1>
+        <p class="corner-sub">7 Dec 2026 · Soli Deo Gloria</p>
+        <div id="birthday-status" class="corner-countdown" aria-live="polite">
+          7 Dec 2026
+        </div>
+      </header>
+    </div>
+
+    <div id="magda-bubble" class="magda-bubble" aria-live="polite">
+      Happy 27th, Magda! Tap the 3D letter, wish jar, cake flames, or either of us.
+    </div>
+  </div>
+
+  <!-- Bottom Floating Wish Capsule & Action Chips -->
+  <section class="bottom-dock" aria-label="Birthday wishes and cake controls">
+    <p id="scene-status" class="sr-only" aria-live="polite">
+      27 / 27 lit · Tap the 3D letter, jar, or candles
+    </p>
+
+    <div class="dock-actions">
+      <button id="relight-btn" class="micro-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3C12 3 7 8.5 7 13.5C7 16.5 9.2 19 12 19C14.8 19 17 16.5 17 13.5C17 11.2 15.6 8.8 14.3 7.2C14.3 7.2 14.1 9.6 12.6 10.2C12.6 10.2 13.1 6.5 12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Relight
+      </button>
+      <button id="wave-magda-btn" class="micro-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        Wave
+      </button>
+      <button id="spin-scene-btn" class="micro-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 12A8 8 0 1 1 17.5 6.2M20 4V8H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Spin
+      </button>
+      <button id="mic-blow-btn" class="micro-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 14A3 3 0 0 0 15 11V6A3 3 0 0 0 9 6V11A3 3 0 0 0 12 14ZM19 11A7 7 0 0 1 5 11M12 18V21M9 21H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Mic
+      </button>
+      <button id="sound-btn" class="micro-btn" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 18V6L20 4V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        Music
+      </button>
+    </div>
+
+    <form id="wish-form" class="wish-form">
+      <svg class="wish-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="currentColor"/>
+      </svg>
+      <label class="sr-only" for="wish-input">Make a wish or prayer for year 27</label>
+      <input
+        id="wish-input"
+        class="wish-input"
+        type="text"
+        maxlength="180"
+        autocomplete="off"
+        placeholder="Make a wish for year 27…"
+      >
+      <button id="wish-submit-btn" class="wish-submit-btn" type="submit">
+        Blow Out
+      </button>
+    </form>
+  </section>
+
+  <!-- =====================================================================
+       MODAL 1: BIRTHDAY NOTE & DINNER INVITE (Opened via 3D Envelope)
+       ===================================================================== -->
+  <div
+    id="note-modal"
+    class="glass-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="note-heading"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">7 December 2026</span>
+          <h2 id="note-heading">For Magda, Turning 27</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close note">&times;</button>
+      </div>
+
+      <!-- PERSONALIZE: Edit your birthday note below -->
+      <div class="note-prose">
+        <p>
+          Happy 27th birthday, my love. Today I am simply grateful to the Lord for your life—for the twenty-seven years He has faithfully carried you through, for the kindness and steady grace He has shaped in you, and for the blessing of walking through this season together.
+        </p>
+        <p>
+          As you step into a new year, my prayer is that Christ continues to be your steady anchor, your peace in every ordinary day, and your deepest joy. “The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning.” (Lamentations 3:22–23)
+        </p>
+      </div>
+
+      <div class="note-signoff">With gratitude and love, Andreas</div>
+      <!-- END PERSONALIZE -->
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: WISHES SKY LOG (Opened via 3D Wish Star-Jar)
+       ===================================================================== -->
+  <div
+    id="wishes-modal"
+    class="glass-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wishes-heading"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">Sky Lanterns</span>
+          <h2 id="wishes-heading">Your Year 27 Wishes &amp; Prayers</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close wishes">&times;</button>
+      </div>
+
+      <blockquote class="wishes-verse">
+        “May he grant you your heart’s desire and fulfill all your plans!” — Psalm 20:4 (ESV)
+      </blockquote>
+
+      <ol id="wishes-list" class="wishes-list"></ol>
+      <p id="wishes-empty" class="wishes-empty">
+        No lanterns launched yet—type a wish or prayer at the bottom and send it into the sky!
+      </p>
+
+      <div class="wishes-footer">
+        <button id="clear-wishes-btn" class="micro-btn" type="button" hidden>Clear Wishes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+  <script type="module" src="world3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Exclude old comparison drafts and personal real-life photos
+arcade/
+delft/
+twilight/
+photos/*.jpg
+photos/*.jpeg
+.DS_Store
+Thumbs.db
